@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChromaFrame · Video color DNA</title><link rel="stylesheet" href="/styles.css">
+<script src="/plotly.js" defer></script><script type="module" src="/app.js"></script></head>
+<body>
+<header><h1>ChromaFrame <span>Video color DNA</span></h1><p>Explore the colors of a video, one moment at a time.</p></header>
+<main>
+<section class="panel" aria-labelledby="source-heading">
+<h2 id="source-heading">1. Choose a video</h2>
+<div class="sources"><div><h3>Local video</h3>
+<label>Choose a file <input id="file" type="file" accept="video/*"></label>
+<p class="hint">Files are copied to temporary storage. For large videos, use a path instead.</p>
+<label>Absolute local path <input id="path" type="text" placeholder="C:\Videos\movie.mp4"></label>
+<button id="local">Load local video</button></div>
+<div><h3>YouTube</h3><label>Video URL <input id="url" type="url" placeholder="https://www.youtube.com/watch?v=…"></label>
+<button id="fetch">Fetch metadata</button>
+<p id="metadata"></p><label>Download quality <select id="quality" disabled></select></label>
+<button id="download" disabled>Download video only</button></div></div>
+<div class="row"><label>Maximum samples <input id="cap" type="number" min="1" max="100000" value="10000"></label>
+<button id="cancel" disabled>Cancel current work</button></div>
+<p class="hint">A cap, not a frame rate. Up to 10 samples/second across the full duration. Playback is silent.</p>
+<div id="error" role="alert" hidden></div>
+<p id="status" role="status" aria-live="polite">Starting…</p><progress id="progress" max="1" value="0"></progress>
+</section>
+<section class="workspace"><div class="panel"><h2 id="title">2. Watch and explore</h2>
+<video id="video" controls muted playsinline preload="metadata"></video>
+<p id="player-status" role="status">Load a video to begin.</p>
+<p id="active">No active sample.</p><p id="stats">No analysis yet.</p>
+<a id="export" hidden>Save analysis (.npz)</a>
+</div><div class="panel plot-panel"><div id="plot" aria-label="Interactive 3D hue saturation value scatterplot"></div></div></section>
+<section class="panel"><h2>3. Visualization controls</h2><div class="row">
+<label>View <select id="mode"><option value="full">Full color DNA</option><option value="window">Playback window</option><option value="progressive">Progressive formation</option></select></label>
+<label>Window radius <input id="radius" type="number" min="0" max="100000" step="0.5" value="2"></label>
+<label>Window units <select id="units"><option value="seconds">Seconds</option><option value="samples">Samples</option></select></label></div>
+<div class="ranges"><label>Range start <input id="range-start" type="range" min="0" max="0" value="0"><output id="start-label">0</output></label>
+<label>Range end <input id="range-end" type="range" min="0" max="0" value="0"><output id="end-label">0</output></label></div>
+<p class="hint">Range adds emphasis; it never seeks or changes the average. In progressive mode, future samples stay gray. Seek backward to rewind formation.</p>
+</section>
+<details class="panel"><summary>Dependencies, diagnostics, and temporary files</summary><pre id="dependencies"></pre>
+<p>Local use needs FFmpeg and ffprobe. YouTube also needs yt-dlp and Deno. No tools are automatically installed by ChromaFrame.</p>
+<p>Original files are never modified. Downloaded/uploaded media, player proxies, and analysis are temporary; save your analysis before loading another video. Quit with Ctrl+C for cleanup.</p></details>
+</main><footer>Local-first · Python + Plotly · No audio downloads</footer>
+</body></html>

@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+// Import via a data URL so no npm/package.json or transpiler is required.
+const source = await readFile(new URL('../../chromaframe/web/sync.js',import.meta.url),'utf8');
+const {nearest,lowerBound,upperBound,selection}=await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+const samples=[0,1,3,7].map(timestamp_s=>({timestamp_s}));
+assert.equal(nearest([],2),-1);
+assert.equal(nearest(samples,-1),0);
+assert.equal(nearest(samples,99),3);
+assert.equal(nearest(samples,2),1);
+assert.equal(lowerBound(samples,3),2);
+assert.equal(upperBound(samples,3),3);
+assert.deepEqual(selection(samples,3,'window',1,'seconds'),{active:2,start:2,end:3});
+assert.deepEqual(selection(samples,3,'window',1,'samples'),{active:2,start:1,end:4});
+assert.deepEqual(selection(samples,2.9,'progressive',2,'seconds'),{active:1,start:0,end:2});
+assert.deepEqual(selection(samples,-1,'progressive',2,'seconds'),{active:-1,start:0,end:0});
+assert.equal(selection(samples,8,'full',2,'seconds',false).active,-1);
+assert.equal(selection(samples,7,'progressive',2,'seconds').end,4);
+assert.equal(selection(samples,1,'progressive',2,'seconds').end,2);
+console.log('PASS: 13 timestamp lookup/window/progressive assertions');
